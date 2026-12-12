@@ -1,0 +1,7 @@
+segment,customers,revenue,avg_spend,avg_recency_days,pct_customers,pct_revenue,suggested_action
+Champions,6324,1756669.5,277.8,87.1,16.2,27.3,"Reward and protect: early access, loyalty perks"
+Repeat buyers,331,88562.4,267.6,214.0,0.8,1.4,Keep engaged; cross-sell adjacent categories
+"Recent, lower spend",9263,824581.5,89.0,86.8,23.7,12.8,Nurture to a second order; bundles and thresholds
+Needs attention,7574,1209449.1,159.7,211.4,19.4,18.8,Time-limited reminder offer before they lapse
+At-risk high value,6147,1711189.4,278.4,385.6,15.7,26.6,Win-back offer with a holdout group to measure lift
+Hibernating,9449,840919.5,89.0,385.4,24.2,13.1,Low-cost email only; stop spending if no response

@@ -1,0 +1,13 @@
+KPI,Value,Unit,Definition
+Total revenue,6431371.42,BRL,Sum of price + freight over delivered orders
+Delivered orders,40197.0,orders,Orders with status 'delivered'
+Unique customers,39088.0,customers,Distinct pseudonymised customer_unique_id with a delivered order
+Average order value (AOV),159.99630370425655,BRL,Revenue / delivered orders
+"Revenue growth, Jan-Jul 2018 vs Jan-Jul 2017",209.55149217611188,%,Same 7-month window both years to avoid seasonality and partial months
+Repeat purchase rate,2.8371878837494884,%,Customers with 2+ delivered orders / customers with 1+ delivered order
+On-time delivery rate,91.87571692184929,%,"Delivered calendar date <= estimated date, over orders with a valid delivery date"
+Average delivery time,15.993522517580171,days,"Purchase to customer delivery, valid deliveries only"
+Average review score,4.1543396988986565,1-5,Mean score over reviewed delivered orders
+Satisfied customers (4-5 stars),78.35707790239466,%,Share of reviewed delivered orders scoring 4 or 5
+Cancellation rate,0.7017137563686892,%,Canceled orders / all orders (any status)
+Top-3 state revenue share,66.38486834585585,%,"Revenue share of SP, RJ, MG"

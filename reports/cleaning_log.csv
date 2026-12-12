@@ -1,0 +1,39 @@
+n,table,step,issue,rows_affected,action,rationale
+1,customers,dedupe,duplicate customer_id,0,dropped,customer_id is the table key
+2,customers,standardise,state codes not upper-case,431,upper-cased + trimmed,consistent categories so GROUP BY does not split a state in two
+3,customers,validate,invalid state codes after standardising,0,set to NULL,cannot be recovered
+4,customers,standardise,city names spelled in variant forms (case / accents / stray spaces),2506,"all city names lower-cased, accents removed, spaces collapsed",distinct city spellings 168 -> 51
+5,customers,privacy,customer_unique_id is a persistent identifier,43186,re-hashed with salted SHA-256 (16 hex),"pseudonymisation (Kenya DPA / Section 3.23): joins still work, original ID not published"
+6,customers,privacy,zip-code prefix is a quasi-identifier,43186,column dropped,city + state is enough for regional analysis; zip adds re-identification risk (data minimisation)
+7,orders,dedupe,exact duplicate rows,86,dropped,same order recorded twice would double-count revenue
+8,orders,dedupe,duplicate order_id with differing values,0,kept first,order_id is the key
+9,orders,validate,purchase timestamp after the extract date,6,rows dropped,impossible dates (year typo); true date unknown so cannot be corrected safely
+10,orders,validate,delivered date earlier than purchase date,25,delivered date set to NULL,logically impossible; keep the order (revenue is real) but exclude it from delivery metrics
+11,orders,flag,status 'delivered' but no valid delivered date,95,kept; has_valid_delivery = 0,"revenue counted, but excluded from delivery-time and on-time metrics (no imputation: would invent a delay)"
+12,orders,derive,new analysis columns,43180,"added purchase_month, delivery_days, estimated_days, delay_days, is_late, has_valid_delivery",is_late = delivered calendar date later than estimated calendar date (valid deliveries only)
+13,orders,integrity,orders with no matching customer,0,dropped,referential integrity
+14,order_items,dedupe,"duplicate (order_id, order_item_id) lines",30,dropped,double-counted line items
+15,order_items,validate,"price <= 0 or > 10,000 BRL",7,dropped,"x100 data-entry errors; would distort revenue, AOV and means by orders of magnitude"
+16,order_items,validate,price > 20x the median of its category,8,dropped,x100 entry errors that stay under the absolute cap; at the observed spread a genuine price 20x its category median is vanishingly rare
+17,order_items,impute,negative freight value,12,replaced with median freight of the customer's state,freight depends strongly on destination; state median is a better estimate than the global mean
+18,order_items,integrity,items whose order was removed/missing,6,dropped,referential integrity
+19,payments,validate,payment_type 'not_defined' or non-positive value,8,dropped,not real payments; zero/negative values break reconciliation and totals
+20,payments,validate,credit_card with 0 instalments,4,set to 1,a card payment has at least one instalment
+21,payments,integrity,payments whose order was removed/missing,6,dropped,referential integrity
+22,payments,flag,order payment total differs from item total by > 1 BRL,269,"kept, NOT used for revenue",revenue is computed from order_items (price + freight); payments are used only for payment-mix analysis
+23,reviews,privacy,free-text comments can contain names / phone numbers,39928,"text columns dropped, has_comment flag kept",unstructured text is hard to anonymise; analysis only needs the score
+24,reviews,dedupe,exact duplicate rows,316,dropped,same review loaded twice
+25,reviews,validate,review_score outside 1-5,8,dropped,invalid on a 1-5 scale; cannot be recovered
+26,reviews,dedupe,more than one review per order,0,kept the latest,one satisfaction score per order for clean joins
+27,reviews,integrity,reviews whose order was removed/missing,6,dropped,referential integrity
+28,products,impute,missing category,56,labelled 'unknown',keeps the products in category totals instead of silently dropping revenue
+29,products,validate,weight <= 0 g,12,set to NULL,physically impossible; not used in headline KPIs
+30,products,enrich,Portuguese category names,3500,joined English translation,readable labels for stakeholders
+31,sellers,standardise,seller city spelled in variant forms,90,normalised,consistent grouping
+32,customers,summary,rows in -> rows out,0,"43,186 -> 43,186",net rows removed in total
+33,orders,summary,rows in -> rows out,92,"43,272 -> 43,180",net rows removed in total
+34,order_items,summary,rows in -> rows out,51,"50,004 -> 49,953",net rows removed in total
+35,payments,summary,rows in -> rows out,14,"44,944 -> 44,930",net rows removed in total
+36,reviews,summary,rows in -> rows out,330,"39,928 -> 39,598",net rows removed in total
+37,products,summary,rows in -> rows out,0,"3,500 -> 3,500",net rows removed in total
+38,sellers,summary,rows in -> rows out,0,"1,800 -> 1,800",net rows removed in total
